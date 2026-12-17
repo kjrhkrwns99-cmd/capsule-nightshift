@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1426"><title>캡슐 공방: 야간조 · 오버드라이브</title>
+<link rel="icon" href="bunny.svg" type="image/svg+xml"><link rel="stylesheet" href="workshop.css?v=type4">
+<script defer src="engine.js?v=type4"></script><script defer src="overdrive.js?v=type4"></script><script defer src="workshop.js?v=type4"></script>
+</head>
+<body>
+<svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="snow" viewBox="0 0 32 32"><g stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none">
+<path d="M16 2V30M4 9 28 23M4 23 28 9M12 5 16 9 20 5M12 27 16 23 20 27M5 14 10 12 9 7M23 25 22 20 27 18M5 18 10 20 9 25M23 7 22 12 27 14"/></g></symbol>
+<symbol id="bolt" viewBox="0 0 32 32"><path fill="currentColor" d="M18 2 5 18H15L12 31 28 12H18L22 2Z"/></symbol>
+<symbol id="fire" viewBox="0 0 32 32"><path fill="currentColor" d="M8 10C7 16 14 12 15 1Q24 8 22 16Q26 15 26 10C36 32 8 37 5 23Q3 16 8 10Z"/><path d="M12 26Q11 22 16 17Q17 22 21 24Q20 30 15 30Z" fill="#ffb35a"/></symbol>
+<symbol id="wind" viewBox="0 0 32 32"><path d="M4 11H17C25 11 21 2 16 6M2 17H25C32 16 28 7 24 11M5 23H18C23 23 21 30 16 28" stroke="currentColor" fill="none" stroke-width="3.5" stroke-linecap="round"/></symbol>
+<symbol id="guard" viewBox="0 0 32 32"><path fill="currentColor" d="M16 2Q20 6 28 6V15Q27 24 16 30Q5 24 4 15V6Q12 6 16 2Z"/><path d="M16 8V24Q23 20 23 11Z" fill="#a39bff"/></symbol>
+<symbol id="heart" viewBox="0 0 32 32"><path fill="currentColor" d="M16 8C7-3 -3 9 4 18Q9 24 16 29Q25 23 29 16C33 5 22-1 16 8Z"/></symbol>
+<symbol id="sound" viewBox="0 0 32 32"><path fill="currentColor" d="M4 12H10L18 5V27L10 20H4Z"/><path d="M21 12Q25 16 21 20M25 7Q32 16 25 25" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></symbol>
+<symbol id="mute" viewBox="0 0 32 32"><path fill="currentColor" d="M4 12H10L18 5V27L10 20H4Z"/><path d="M22 12 29 20M22 20 29 12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></symbol>
+<symbol id="vibe" viewBox="0 0 32 32"><rect x="11" y="3" width="10" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M7 9 3 13 7 18 3 23M25 9 29 13 25 18 29 23" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="clash" viewBox="0 0 32 32"><path fill="currentColor" d="M18 2 19 10 30 5 24 16 31 20 20 22 16 31 12 23 1 28 7 16 1 12 11 10Z"/></symbol>
+<symbol id="pill" viewBox="0 0 32 32"><g transform="rotate(38 16 16)" fill="none" stroke="currentColor" stroke-width="3"><rect x="8" y="2" width="16" height="28" rx="8"/><path d="M8 16H24V22A8 8 0 0 1 8 22Z" fill="currentColor"/></g></symbol>
+</svg>
+<main id="game">
+  <section id="arena" aria-label="자동 공방 전투">
+    <div id="sky"></div><div id="city"></div>
+    <header id="title"><h1><svg><use href="#pill"/></svg>캡슐 공방 <b>오버드라이브</b></h1>
+       <div id="tools"><button id="hapticBtn" aria-label="진동" aria-pressed="false" hidden><svg><use href="#vibe"/></svg></button><button id="soundBtn" aria-label="소리 끄기"><svg><use href="#sound"/></svg></button><button id="how" aria-label="게임 방법">?</button></div>
+    </header>
+    <div id="enemy">
+      <div class="line"><span><b id="bossName">태엽 토끼</b> <small id="stage">1단계</small></span><output id="bh"></output></div>
+      <div class="meter red"><i id="bbar"></i></div>
+    </div>
+    <div id="stageFloor"><i></i></div><div id="motes"></div>
+    <div id="beast"><div id="actor"><svg id="bunny" role="img" aria-label="두 주먹을 든 태엽 토끼" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 430 322">
+<defs>
+ <linearGradient id="steel" x2=".26" y2="1"><stop stop-color="#ddfbfa"/><stop offset=".2" stop-color="#8fa9c3"/><stop offset=".48" stop-color="#4164a2"/><stop offset=".58" stop-color="#192541"/><stop offset=".9" stop-color="#172138"/><stop offset="1" stop-color="#536287"/></linearGradient>
+ <linearGradient id="red" x1=".3" y1="0" x2=".68" y2=".91"><stop stop-color="#fff4ae"/><stop offset=".1" stop-color="#ffa459"/><stop offset=".46" stop-color="#ff5834"/><stop offset=".8" stop-color="#d12145"/><stop offset="1" stop-color="#6b233d"/></linearGradient>
+ <linearGradient id="gold" x1="0" x2=".22" y2=".98"><stop stop-color="#ffecae"/><stop offset=".25" stop-color="#ffc74c"/><stop offset=".62" stop-color="#ed7f30"/><stop offset=".86" stop-color="#963932"/><stop offset="1" stop-color="#f1a143"/></linearGradient>
+ <linearGradient id="ivory" x1=".25" y1="0" x2=".55" y2="1"><stop stop-color="#faffed"/><stop offset=".45" stop-color="#ffe6a6"/><stop offset=".69" stop-color="#ffcf91"/><stop offset=".84" stop-color="#db7e4e"/><stop offset="1" stop-color="#873c3e"/></linearGradient>
+ <linearGradient id="screen" x2=".2" y2="1"><stop stop-color="#374565"/><stop offset=".31" stop-color="#17213b"/><stop offset=".73" stop-color="#14172c"/><stop offset="1" stop-color="#3d2141"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#ff5722" stop-opacity=".88"/><stop offset=".5" stop-color="#ff4a24" stop-opacity=".59"/><stop offset="1" stop-color="#f92f25" stop-opacity="0"/></radialGradient>
+ <g id="screw"><circle r="5" stroke="#131c33" fill="url(#steel)" stroke-width="1.8"/><path d="M-2 2 2-2" stroke="#0e1d35" stroke-width="2"/></g>
+ <linearGradient id="chrome" x2="0" y2="1"><stop stop-color="#ecffff"/><stop offset=".2" stop-color="#80c8ff"/><stop offset=".48" stop-color="#41568e"/><stop offset=".5" stop-color="#14182e"/><stop offset="1" stop-color="#54648d"/></linearGradient>
+ <linearGradient id="visor" x2=".2" y2="1"><stop stop-color="#758aff"/><stop offset=".27" stop-color="#4750a1"/><stop offset=".88" stop-color="#151931"/></linearGradient>
+ <radialGradient id="fusion"><stop stop-color="#fffff4"/><stop offset=".4" stop-color="#faffda"/><stop offset=".55" stop-color="#ffce55"/><stop offset=".7" stop-color="#ff8929"/><stop offset=".79" stop-color="#ffee68"/><stop offset="1" stop-color="#ff3322"/></radialGradient>
+ <pattern id="vent" patternUnits="userSpaceOnUse" width="9" height="9" patternTransform="rotate(32)"><rect width="9" height="9" fill="#ffe077"/><rect width="4.5" height="9" fill="#21243b"/></pattern>
+ <pattern id="scan" patternUnits="userSpaceOnUse" width="4" height="4"><rect width="4" height="1.2" fill="#829dff" opacity=".19"/></pattern>
+ <g id="arm" stroke="#111934" stroke-linejoin="round">
+  <path d="M149 232 86 259" fill="none" stroke-width="37" stroke-linecap="round"/>
+  <path d="M149 232 86 259" fill="none" stroke="url(#steel)" stroke-width="26" stroke-dasharray="6 4"/>
+  <path d="M92 203 Q54 191 26 222 L15 276Q16 307 48 308L91 311Q108 309 118 292L124 241Q121 214 92 203Z" stroke-width="5" fill="url(#red)"/>
+  <path d="M24 251Q29 216 53 212L87 217Q105 220 101 240L93 281Q91 300 68 298L38 295Q14 294 24 251Z" fill="url(#gold)" stroke-width="4"/>
+  <path d="M37 226Q54 215 90 227M28 247 98 255M24 270 95 277" stroke="#fffab6" stroke-width="4" fill="none" opacity=".8"/>
+  <path d="M27 244 99 251M24 266 96 273" stroke="#8e352e" stroke-width="4"/>
+  <path d="M94 258Q108 241 120 249Q132 256 123 277L117 288Q104 301 94 289Q85 280 94 258" fill="url(#red)" stroke-width="4"/>
+  <path d="M101 261Q106 253 115 255" stroke="#ffca74" stroke-width="4" fill="none"/>
+  <path fill="none" d="M17 272 28 225Q34 211 59 206" stroke="#c2fcff" stroke-width="4"/>
+  <path fill="none" d="M48 210 89 215Q107 217 108 237" stroke="#ffed96" stroke-width="2"/>
+  <path d="M24 246 37 227 47 225 50 241 79 245 86 230 100 244 96 266 84 270 81 287 44 284 41 269 21 263Z" stroke-width="3" fill="url(#steel)"/>
+  <circle cx="60" cy="255" r="35" fill="url(#chrome)" stroke-width="4"/>
+  <circle cx="60" cy="255" r="30" fill="#121832" stroke-width="2"/>
+  <circle cx="60" cy="255" r="26" fill="none" stroke="#ffca4f" stroke-width="5" stroke-dasharray="13 3.33"/>
+  <path d="M40 244 60 232 80 244 80 266 60 278 40 266Z" fill="url(#red)" stroke-width="3"/>
+  <circle cx="60" cy="255" r="15" fill="url(#fusion)" stroke-width="2"/>
+  <circle cx="60" cy="255" r="33" fill="url(#glow)" opacity=".36" stroke="none"/>
+  <path d="M39 303 81 306" stroke="#ff883c" stroke-width="3"/>
+  <path d="M102 227L112 235 111 245 106 246" fill="#ffba3d" stroke-width="2"/>
+  <path d="M104 280 101 288" stroke="#fa512b" stroke-width="4"/>
+  <use xlink:href="#screw" x="81" y="221"/><use xlink:href="#screw" x="34" y="287"/>
+ </g>
+ <g id="joint" stroke-width="4">
+  <path d="M115 215 71 185 41 188 11 225 27 252 91 241 131 251Z" fill="url(#chrome)"/>
+  <path d="M113 199 72 174 44 177 9 215 19 232 51 205 89 207 133 243Z" fill="url(#red)"/>
+  <path d="M16 211 45 182 67 180" fill="none" stroke="#a6fcff" stroke-width="4"/>
+  <path d="M25 216 49 191 76 190" fill="none" stroke="#ffec70" stroke-width="5"/>
+  <path d="M89 218 138 196 177 211 171 257 114 268Z" fill="url(#steel)"/>
+  <path d="M106 225 155 210 157 228 117 243Z" fill="url(#vent)"/>
+  <path d="M130 254 154 273 165 300 144 295 120 280Z" fill="url(#chrome)"/>
+  <path d="M141 277 152 286" stroke="#8afffd"/>
+  <circle cx="103" cy="224" r="24" fill="url(#steel)"/><circle cx="103" cy="224" r="16" fill="url(#gold)"/><circle cx="103" cy="224" r="8" fill="#323e61"/>
+ </g>
+</defs>
+<g stroke="#0c1832" stroke-linejoin="round" stroke-linecap="round">
+ <!-- key, case, collar -->
+ <g transform="translate(317 157) rotate(34)" fill="url(#gold)" stroke-width="4">
+  <path d="M-12-22H12V33H-12Z"/><path d="M0-40C-38-90-74-25-34-13Q-20-7 0-16Q21-6 35-13C72-30 30-90 0-40ZM-14-31Q-21-18-31-26C-49-40-25-51-14-31ZM14-31C25-51 49-40 31-26Q21-18 14-31Z" fill-rule="evenodd"/>
+ </g>
+ <path d="M140 173Q118 233 134 276L145 305Q219 329 291 303L302 266Q315 230 289 169Z" fill="url(#steel)" stroke-width="5"/>
+ <path d="M134 235 166 218H265L298 239 284 286 260 310H169L141 288Z" fill="url(#red)" stroke-width="5"/>
+ <path d="M147 252 177 277M283 252 255 277" stroke="#912841" stroke-width="8"/>
+ <circle cx="215" cy="275" r="42" fill="#14203c" stroke-width="4"/>
+ <circle cx="215" cy="275" r="37" fill="url(#gold)" stroke-width="3"/>
+ <circle cx="215" cy="275" r="29" fill="#192d45" stroke-width="3"/>
+ <path d="M193 272A23 23 0 0 1 237 272" fill="none" stroke="#59eacc" stroke-width="6" stroke-dasharray="3.5 4"/>
+ <path d="M215 278 231 266" stroke="#ff8943" stroke-width="3"/>
+ <circle cx="215" cy="278" r="4" fill="#ffcb78"/>
+ <path d="M201 289H229" stroke="#5692aa" stroke-width="3"/>
+ <circle cx="215" cy="275" r="37" fill="none" stroke-width="4" stroke="#ffdb80" stroke-dasharray="2 7"/>
+ <use xlink:href="#joint"/><use xlink:href="#joint" transform="translate(430 0) scale(-1 1)"/>
+ <g id="helmet"><g id="antenna">
+ <!-- articulated ears -->
+ <g transform="rotate(-17 171 113)">
+  <rect x="129" y="0" width="61" height="123" rx="29" fill="url(#ivory)" stroke-width="5"/>
+  <path d="M138 41V27Q142 8 158 9" stroke="white" stroke-width="5" fill="none"/>
+  <rect x="145" y="18" width="31" height="96" rx="15" fill="url(#red)" stroke-width="4"/>
+  <path d="M150 32Q156 22 165 27" stroke="#ffe593" stroke-width="4" fill="none"/>
+  <path d="M132 65 190 64V79H132Z" stroke-width="3" fill="url(#steel)"/><use xlink:href="#screw" x="159" y="72"/>
+ </g>
+ <g transform="rotate(20 271 109)">
+  <path d="M236 121V47Q238 6 270 7Q305 4 320 42L329 58Q318 76 297 76V125Z" fill="url(#ivory)" stroke-width="5"/>
+  <path d="M252 103V46Q253 26 269 25Q278 26 281 47V107Z" fill="url(#red)" stroke-width="4"/>
+  <path d="M263 9Q295 7 298 35L301 58Q303 78 319 78Q343 76 344 53Q340 6 299 2Q278-1 263 9Z" fill="url(#ivory)" stroke-width="4"/>
+  <path d="M272 11Q308-6 327 29" stroke="#fffaf1" stroke-width="4" fill="none"/>
+  <path d="M235 75 298 72" stroke="#18233c" stroke-width="7"/>
+ </g>
+ </g>
+ <path d="M136 37 143 55M293 45 287 64" fill="none" stroke="#ffe578" stroke-width="6" opacity=".83"/>
+ <!-- head enclosure -->
+ <rect x="74" y="121" width="282" height="80" rx="31" fill="url(#steel)" stroke-width="5"/>
+ <rect x="82" y="135" width="260" height="54" rx="20" fill="url(#red)" stroke-width="3"/>
+ <path d="M94 176Q84 90 155 78Q212 68 275 78Q341 88 336 176Q332 226 287 239Q214 254 140 238Q99 228 94 176Z" fill="url(#ivory)" stroke-width="6"/>
+ <path d="M104 145Q106 97 152 87Q193 79 242 82" stroke="#fff" stroke-width="5" fill="none" opacity=".95"/>
+ <path d="M118 111 105 95M308 109 321 95" stroke-width="8"/>
+ <path d="M107 152Q109 126 142 119Q213 110 287 119Q325 124 323 163L318 192Q310 216 284 218Q223 228 144 218Q115 212 109 189Z" fill="#713741" stroke-width="4"/>
+ <path d="M113 152Q115 130 145 124Q213 115 285 124Q318 128 317 162L312 188Q306 208 280 211Q221 221 146 211Q120 205 115 186Z" fill="url(#screen)" stroke-width="4"/>
+ <path d="M123 161Q122 137 151 133Q197 124 229 128" stroke="#7598b3" opacity=".7" fill="none" stroke-width="4"/>
+ <path d="M113 155Q114 126 161 124H276Q309 125 316 153Q290 139 230 151T113 155" stroke="none" fill="url(#visor)" opacity=".75"/>
+ <path d="M120 181Q128 207 152 207Q254 222 296 202" stroke="#ff6934" stroke-width="2" fill="none" opacity=".75"/>
+ <path d="M131 143 119 169M144 136 130 166M276 129 248 184" stroke="#c3e2ff" stroke-width="6" opacity=".14"/>
+ <g id="eyes" stroke="none">
+  <ellipse cx="165" cy="164" rx="44" ry="40" fill="url(#glow)"/><ellipse cx="265" cy="164" rx="44" ry="40" fill="url(#glow)"/>
+  <path d="M146 144 187 161Q189 181 171 182Q147 181 146 144ZM284 144 243 161Q241 181 259 182Q283 181 284 144Z" fill="#ff703a"/>
+  <path d="M151 152 183 164Q181 177 169 177Q155 175 151 152ZM279 152 247 164Q249 177 261 177Q275 175 279 152Z" fill="#fffaac"/>
+  <path d="M142 187H163M267 187H286" stroke="#ee604a" stroke-width="5" stroke-dasharray="3 5"/>
+ </g>
+ <path id="shorted" d="M148 151 178 178M178 151 148 178M252 151 282 178M282 151 252 178" stroke="#d6ffff" stroke-width="9"/>
+ <rect x="123" y="138" width="180" height="53" fill="url(#scan)" stroke="none"/>
+ <path d="M202 192V205H228V192Z" fill="#ffe7a6" stroke-width="2"/><path d="M215 192V207" stroke-width="2"/>
+ <path d="M189 185Q194 199 215 187Q235 199 241 185" stroke="#ffb452" stroke-width="4.4" fill="none"/>
+ <path d="M207 179Q207 176 215 176T223 179L215 187Z" fill="#ff906f" stroke="none"/>
+ <path d="M192 77 202 106 226 106 238 77Z" fill="url(#gold)" stroke-width="3"/>
+ <path d="M208 81V91H221V81" stroke-width="3" fill="#b35c37"/>
+ <path d="M144 222 150 234M154 223 159 236M164 224 167 237M286 222 280 234M276 223 271 236M266 224 263 237" stroke="#713944" stroke-width="3.3"/>
+ <use xlink:href="#screw" x="125" y="110"/><use xlink:href="#screw" x="305" y="110"/>
+ <path d="M84 146 87 177M346 144 343 177" stroke="#75faff" stroke-width="5" stroke-dasharray="5 5"/>
+ <path d="M97 139 115 112 113 143 102 167 95 164ZM333 139 315 112 317 143 328 167 335 164Z" stroke-width="2.8" fill="url(#gold)"/>
+ <path d="M128 107 163 98 178 101M302 107 267 98 252 101" fill="none" stroke="#b16a52" stroke-width="3"/>
+ <path d="M103 130Q112 88 166 83M327 130Q318 88 264 83" fill="none" stroke="#faffff" stroke-width="5"/>
+ <path d="M96 143Q94 196 129 225M333 144Q336 196 301 225" fill="none" stroke="#a5fcff" stroke-width="3"/>
+ <path d="M137 228Q216 255 293 228" fill="none" stroke="#ffb948" stroke-width="2"/>
+ </g>
+ <g id="fistL"><use xlink:href="#arm" transform="rotate(-5 75 255)"/></g>
+ <g id="fistR"><use xlink:href="#arm" transform="translate(430 0) scale(-1 1) rotate(-15 85 243) translate(0 -10)"/></g>
+</g></svg>
+<i></i></div></div>
+    <div id="gun" aria-hidden="true"><em><i id="muzzle"></i></em></div>
+    <div id="foe"><svg><use href="#clash"/></svg><span id="move"></span></div>
+    <div id="react" aria-hidden="true"><canvas id="effects"></canvas><div id="surge"></div></div>
+  </section>
+  <section id="cabinet" aria-label="캡슐 기계">
+    <div id="instrument">
+      <div class="hp-label"><span id="healthNote" role="status"></span><span class="heartIcon"><svg><use href="#heart"/></svg> 내 체력</span></div>
+      <div class="meter blue"><i id="pbar"></i></div><output id="ph"></output><b id="clock"></b>
+    </div>
+    <div id="machine">
+       <div id="bank" aria-label="보관함"><span>보관 ×2</span><div id="stored"></div></div>
+       <div id="hopper" aria-hidden="true"><div id="balls"></div><b id="hint"></b><i></i></div>
+       <button id="crank" aria-label="손잡이 돌리기"><div id="handle"><i></i><em></em></div></button>
+    </div>
+    <div id="rail" aria-hidden="true"></div>
+    <div id="slots" aria-label="캡슐을 눌러 하나 보관하기">
+       <button class="slot" aria-label="첫 번째 캡슐"></button><button class="slot" aria-label="두 번째 캡슐"></button><button class="slot" aria-label="세 번째 캡슐"></button>
+    </div>
+    <div id="forecast" role="status" aria-live="polite"><strong id="combo"></strong><span id="tip"></span></div>
+    <button id="go"></button>
+  </section>
+</main>
+<dialog id="panel" aria-labelledby="paneTitle"><div id="insides"></div></dialog>
+</body></html>
