@@ -130,10 +130,12 @@ function numbers(s){
  const mult=s.items.includes('focus')?3:2;
  $('bank').querySelector('span').textContent=(s.reserve!==null?caps[s.reserve].name:'보관')+' ×'+mult;
  $('stored').innerHTML=s.reserve!==null?useOrb(s.reserve):'';
+ $('bankStatus').textContent=s.reserve!==null?'이번 발사에 합류':'이전 보관 없음';
+ $('bank').setAttribute('aria-label',s.reserve!==null?'지난 턴에 보관한 '+caps[s.reserve].name+' '+mult+'배 이번 발사에 합류':'이전 턴에 보관한 캡슐 없음');
  $('bank').classList.remove('paired');$('bank').classList.toggle('full',s.reserve!==null);
 }
 function lock(m){
- mode=m; $('game').dataset.mode=m;
+ mode=m; $('game').dataset.mode=m; $('loadout').hidden=m!=='select';
  if(m!=='select')$('go').classList.remove('loaded');
  $('go').disabled=!['idle','select'].includes(m);
  $('crank').disabled=m!=='idle';
@@ -158,12 +160,23 @@ function updateSlot(n,i){
  const c=caps[state.hand[i]],hold=state.hold===i;
  n.className='slot';n.style.setProperty('--c',c.c);n.setAttribute('aria-pressed',String(hold));
  n.setAttribute('aria-label',c.name+' '+capDetails(c)+(hold?' 보관 취소':' 다음 턴 보관'));
- const stat=hold?'보관 ×'+(state.items.includes('focus')?'3':'2'):capDetails(c);
+ const stat=hold?'다음 턴 ×'+(state.items.includes('focus')?'3':'2'):capDetails(c);
  n.innerHTML=useOrb(state.hand[i])+'<strong>'+c.name+'</strong><small'+(hold?' class="mark"':'')+'>'+stat+'</small>';
 }
 function summary(){
  const p=predict(state),mult=state.items.includes('focus')?3:2;
  const active=p.shots.map(o=>o.type);
+ const loaded=p.shots.filter(o=>o.from!==3).map(o=>caps[o.type].name).join(' · ');
+ const reserve=p.shots.find(o=>o.from===3);
+ $('loadout').replaceChildren();
+ const line=document.createElement('span');
+ line.textContent='이번 발사: '+loaded;
+ $('loadout').append(line);
+ if(reserve){
+  const carry=document.createElement('b');
+  carry.textContent='+ '+caps[reserve.type].name+' ×'+reserve.weight+' (보관)';
+  $('loadout').append(carry);
+ }
  const next=state.hold>=0?caps[state.hand[state.hold]].name+' ×'+mult:'없음';
  const paired=c=>active.includes(c^1)||active.filter(v=>v===c).length>1;
  slots.forEach((n,i)=>n.classList.toggle('paired',i!==state.hold&&paired(state.hand[i])));
@@ -178,7 +191,7 @@ function summary(){
   return '<b class="skill s'+pairs.indexOf(t)+'">'+name+'</b>';
  }).join('<span class="plus"> + </span>')||'일반 발사';
  if(warn)$('combo').insertAdjacentHTML('beforeend','<em>'+warn+'</em>');
- $('tip').innerHTML='<span>예상 피해 <b>'+p.dealt+'</b></span><span>피격 <b>'+p.taken+'</b></span><span>다음 턴 <b>'+next+'</b></span>';
+ $('tip').innerHTML='<span>예상 피해 <b>'+p.dealt+'</b></span><span>피격 <b>'+p.taken+'</b></span><span>다음 턴 보관 <b>'+next+'</b></span>';
  $('hint').textContent=state.turn!==1?'':state.hold===-1?'불꽃 탭 → 다음 턴 ×2':state.hold===2?'다음 턴 바람과 조합':'다시 탭해 취소';
  $('go').innerHTML=sprite('clash')+'발사 <small>피해 '+p.dealt+(p.actualHeal?' · 회복 +'+p.actualHeal:'')+'</small>';
 }
