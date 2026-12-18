@@ -1,5 +1,5 @@
 'use strict';
-const {caps, perks, HP, MAX, start, roll, intent, predict, upgrade}=Workshop;
+const {caps, perks, HP, MAX, maxHP, start, roll, intent, predict, upgrade}=Workshop;
 const $=id=>document.getElementById(id), slots=[...document.querySelectorAll('.slot')];
 const sprite=name=>'<svg aria-hidden="true"><use href="#'+name+'"/></svg>';
 const useOrb=(i,detailed=true)=>{const p=caps[i];return '<div aria-hidden="true" class="orb" style="--l:'+p.light+';--c:'+p.c+';--m:'+p.mid+';--d:'+p.dark+'">'+(detailed?'<u>'+sprite(p.key)+'</u>':'')+'</div>';};
@@ -116,16 +116,30 @@ function soundCue(cue,p){
 function previewIntent(cancel){
  const a=intent(state);$('foe').dataset.blocked=+cancel;
  $('foe').firstElementChild.innerHTML='<use href="#'+(cancel?'snow':'clash')+'"/>';
- $('move').textContent=cancel?'반격 차단':a.amount?a.name+' '+a.amount:'태엽 감기 · 공격 없음';
+ $('move').textContent=cancel?'반격 차단':a.amount?a.name+' '+a.amount:a.name+(state.exposed?'':' · 공격 없음');
 }
 syncSound();
 $('soundBtn').onclick=()=>{muted=!muted;try{localStorage.setItem('impact.mute',muted?'yes':'no');}catch{}syncSound();unlock();tone(640,970,.14);};
 const capDetails=(p)=>'공격 '+p.a+(p.b?' · 방어 '+p.b:p.h?' · 회복 '+p.h:'');
+function heatHud(s,seeded=false){
+ const toad=s.kind==='toad';
+ $('furnaceHud').hidden=!toad;
+ $('game').dataset.boss=s.kind;
+ $('bunny').style.display=toad?'none':'';
+ $('toadArt').style.display=toad?'':'none';
+ $('bossName').textContent=toad?'용광로 두꺼비':'태엽 토끼';
+ $('heatText').textContent=s.exposed?'과열!':'열 '+s.heat+' / 3';
+ $('heatHint').textContent=s.exposed?(seeded?'다음 턴: 피해 +60%':'이번 턴: 피해 +60%'):'불꽃을 먹여 과열';
+ $('heatCells').dataset.heat=s.heat;
+ $('game').dataset.exposed=+s.exposed;
+}
 function numbers(s){
- $('bh').textContent=s.boss+' / '+HP;$('bbar').style.width=100*s.boss/HP+'%';
+ heatHud(s);
+ const max=maxHP(s);
+ $('bh').textContent=s.boss+' / '+max;$('bbar').style.width=100*s.boss/max+'%';
  $('ph').textContent=s.hp+' / '+MAX;$('pbar').style.width=100*s.hp/MAX+'%';
  $('clock').textContent=s.turn+'턴';$('stage').textContent=(s.stage+1)+'단계';$('game').dataset.phase=s.stage+1;
- const a=intent(s);$('move').textContent=a.amount?a.name+' '+a.amount:'태엽 감기 · 공격 없음';$('foe').dataset.weak=+!a.amount;
+ const a=intent(s);$('move').textContent=a.amount?a.name+' '+a.amount:a.name+(state.exposed?'':' · 공격 없음');$('foe').dataset.weak=+!a.amount;
  $('foe').dataset.blocked='0';$('foe').firstElementChild.innerHTML='<use href="#clash"/>';
  const mult=s.items.includes('focus')?3:2;
  $('bank').querySelector('span').textContent=(s.reserve!==null?caps[s.reserve].name:'보관')+' ×'+mult;
@@ -144,8 +158,8 @@ function lock(m){
  slots.forEach(n=>n.disabled=m!=='select');
 }
 const pairs=['빙결 감전','화염 폭풍','회복 장벽'];
-function reset(){
- state=start();firstReserve=null;$('surge').replaceChildren();numbers(state);lock('idle');
+function reset(kind='rabbit'){
+ state=start(kind);firstReserve=null;$('surge').replaceChildren();numbers(state);lock('idle');
  $('go').innerHTML=sprite('pill')+'손잡이 돌리기';
  $('combo').textContent='캡슐 3개를 뽑으세요';
  $('tip').textContent='한 알을 보관하면 다음 턴에 2배로 합류해요';
@@ -183,7 +197,7 @@ function summary(){
  $('bank').classList.toggle('paired',state.reserve!==null&&paired(state.reserve));
  $('go').classList.toggle('loaded',p.effects.length>0);
  $('go').classList.toggle('danger',p.lost);
- const warn=p.won?'마무리':p.lost?'위험':p.hit?(p.frost?'반격 차단':!p.taken?'완전 방어':''):'';
+ const warn=p.vent?'과열 · 반격 취소':p.exposed?'노심 타격':p.fuel?'불꽃 흡수 +'+p.fuel:p.won?'마무리':p.lost?'위험':p.hit?(p.frost?'반격 차단':!p.taken?'완전 방어':''):'';
  // Two different pairs can each award the same bonus. Keep the count visible once.
  const effects=[...new Set(p.effects)];
  $('combo').innerHTML=effects.map(t=>{
@@ -192,7 +206,7 @@ function summary(){
  }).join('<span class="plus"> + </span>')||'일반 발사';
  if(warn)$('combo').insertAdjacentHTML('beforeend','<em>'+warn+'</em>');
  $('tip').innerHTML='<span>예상 피해 <b>'+p.dealt+'</b></span><span>피격 <b>'+p.taken+'</b></span><span>다음 턴 보관 <b>'+next+'</b></span>';
- $('hint').textContent=state.turn!==1?'':state.hold===-1?'불꽃 탭 → 다음 턴 ×2':state.hold===2?'다음 턴 바람과 조합':'다시 탭해 취소';
+ $('hint').textContent=p.toad?(p.exposed?'지금이 약점!':p.vent?'발사하면 과열':state.turn===1?'불꽃 발사 = 열 +1':''):state.turn!==1?'':state.hold===-1?'불꽃 탭 → 다음 턴 ×2':state.hold===2?'다음 턴 바람과 조합':'다시 탭해 취소';
  $('go').innerHTML=sprite('clash')+'발사 <small>피해 '+p.dealt+(p.actualHeal?' · 회복 +'+p.actualHeal:'')+'</small>';
 }
 slots.forEach((n,i)=>n.onclick=()=>{if(mode!=='select')return;unlock();state.hold=state.hold===i?-1:i;
@@ -240,7 +254,14 @@ async function shoot(){
   setTimeout(()=>ghost.remove(),180);
  });
  const contact=()=>{
-  $('bh').textContent=p.next.boss+' / '+HP;$('bbar').style.width=100*p.next.boss/HP+'%';
+  const max=maxHP(state);
+  $('bh').textContent=p.next.boss+' / '+max;$('bbar').style.width=100*p.next.boss/max+'%';
+  if(p.toad&&!p.exposed)heatHud(p.next,true);
+  if(p.vent){
+   $('move').textContent='과열로 반격 취소';
+   $('foe').dataset.blocked='1';
+   tone(138,31,.32,'sine',.15);hiss(3900,360,.22,.23);
+  }else if(p.fuel)tone(184,71,.18,'triangle',.10);
   if(p.actualHeal)showPlayerHP(state.hp+p.actualHeal);
   if(p.actualHeal||p.life){
    $('healthNote').textContent=p.actualHeal?'회복 +'+p.actualHeal:'체력 가득';
@@ -249,7 +270,7 @@ async function shoot(){
   if(p.frost&&p.hit&&!p.won)previewIntent(true);
   if(p.won)$('move').textContent='격파!';
   pulse(false,p.won||!!p.effects.length);
-  $('go').textContent=(p.won?'마무리 일격':p.frost&&p.hit?'반격 차단':'명중')+'  ·  피해 '+p.dealt;
+  $('go').textContent=(p.won?'마무리 일격':p.vent?'과열 폭발':p.exposed?'노심 명중':p.fuel?'불꽃 흡수':p.frost&&p.hit?'반격 차단':'명중')+'  ·  피해 '+p.dealt;
  };
  const counter=()=>{
   showPlayerHP(p.next.hp);
@@ -283,9 +304,15 @@ function choose(){
 function result(win){
  lock('result');[330,415,494,660].forEach((f,i)=>tone(win?f:f*.6,win?f:f*.38,.36,'triangle',.066,i*.09));
  let total=state.turn-1;
- const idea=firstReserve===2?'다음 판엔 얼음을 보관해 보세요. 2턴 회복 장벽으로 잃은 체력을 되찾을 수 있어요.':'다음 판엔 불꽃을 보관해 보세요. 2턴에 바람과 만나 화염 폭풍이 터져요.';
- modal('result','<div class="report"><span class="tag">야간조 · 작업 일지</span><img src="bunny.svg" alt=""><h2 id="paneTitle">'+(win?'작업 완료!':'공방이 멈췄어요')+'</h2><p>'+(win?'태엽 토끼를 잠재웠어요.':'토끼 체력 '+state.boss+' 남음 · 방어 조합에 도전해 보세요.')+'</p><div class="session"><div><strong>'+total+'</strong>사용한 턴</div><div><strong>'+state.combos+'</strong>콤보 턴</div><div><strong>'+state.record+'</strong>최고 위력</div></div><p class="idea">'+idea+'</p><button class="primary" id="retry">한 판 더</button></div>');
- $('retry').onclick=()=>{closeDlg();reset();draw();};
+ const toad=state.kind==='toad', next=win&&!toad;
+ const title=win?(toad?'용광로 냉각 완료!':'태엽 토끼 격파!'):'공방이 멈췄어요';
+ const idea=toad?'불꽃을 모아 보내면 열이 빨리 차요. 노심이 열린 턴에 강한 조합을 쏘세요.':'두 번째 보스는 불꽃을 먹어요. 열을 3칸 채우면 다음 턴에 약점이 열립니다.';
+ const name=toad?'용광로 두꺼비':'태엽 토끼';
+ modal('result','<div class="report"><span class="tag">야간조 · 작업 일지</span><img src="'+(toad?'toad-closed.png':'bunny.svg')+'" alt=""><h2 id="paneTitle">'+title+'</h2><p>'+name+(win?' · 격파':' · 남은 체력 '+state.boss)+'</p><div class="session"><div><strong>'+total+'</strong>사용한 턴</div><div><strong>'+state.combos+'</strong>콤보 턴</div><div><strong>'+state.record+'</strong>최고 위력</div></div><p class="idea">'+idea+'</p>'+(next?'<button class="primary" id="nextBoss">02 · 용광로 두꺼비</button>':'')+'<button class="'+(next?'aux':'primary')+'" id="retry">이 보스 다시</button>'+(toad?'<button class="aux" id="returnRabbit">01 · 태엽 토끼</button>':'')+'</div>');
+ $('retry').onclick=()=>{const kind=state.kind;closeDlg();reset(kind);draw();};
+ if(next)$('nextBoss').onclick=()=>{closeDlg();reset('toad');draw();};
+ if(toad)$('returnRabbit').onclick=()=>{closeDlg();reset();};
+
 }
 $('how').onclick=()=>{
  const buffs=perks.filter(p=>state.items.includes(p.id)).map(o=>o.name);
@@ -299,6 +326,7 @@ $('how').onclick=()=>{
     <p><b>손잡이</b>를 돌려 3개를 뽑고 <b>발사</b>하세요. 다음 턴부터는 자동으로 뽑아요.</p>
     <p><b>캡슐 한 개를 탭</b>하면 이번 공격에서 빠지고 다음 턴에 ${multiplier}배로 합류해요. 다시 탭하면 취소돼요.</p>
     <p>회복 후 반격을 받아요. 방어는 한 턴만 유지돼요.</p>
+    ${state.kind==='toad'?'<p><b>용광로 두꺼비:</b> 닫힌 노심은 불꽃 피해를 흡수해요. 불꽃 효과 배율만큼 열이 오르며, 3칸이 차면 반격이 취소되고 다음 턴 피해가 60% 늘어요.</p>':''}
     ${buffs.length?'<p><b>장착 부품</b> '+buffs.join(', ')+'</p>':''}
    </section>
    <section>
@@ -309,7 +337,7 @@ $('how').onclick=()=>{
   </div>
   <p class="device-note">${controls}</p>
   <div class="help-actions"><button class="primary" id="resume">계속하기</button><button class="aux" id="reset">처음부터 다시</button></div>`);
- $('resume').onclick=closeDlg;$('reset').onclick=()=>{modal('confirm','<h2 id="paneTitle">다시 시작할까요?</h2><p>이 판의 진행 기록과 부품이 사라져요.</p><button class="primary" id="doReset">새 게임</button><button class="aux" id="cancel">취소</button>');$('doReset').onclick=()=>{closeDlg();reset();};$('cancel').onclick=closeDlg;};
+ $('resume').onclick=closeDlg;$('reset').onclick=()=>{modal('confirm','<h2 id="paneTitle">다시 시작할까요?</h2><p>이 판의 진행 기록과 부품이 사라져요.</p><button class="primary" id="doReset">새 게임</button><button class="aux" id="cancel">취소</button>');$('doReset').onclick=()=>{closeDlg();reset(state.kind);};$('cancel').onclick=closeDlg;};
 };
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!$('panel').open&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();$('go').click();}});
 reset();

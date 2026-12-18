@@ -201,18 +201,18 @@ window.Overdrive=(()=>{
  }
  function stamp(p,geo){
   const card=document.createElement('div');
-  const theme=p.won?'finish':p.flare?'burn':p.frost?'freeze':p.life?'heal':'basic';
+  const theme=(p.vent||p.exposed)?'burn':p.won?'finish':p.flare?'burn':p.frost?'freeze':p.life?'heal':'basic';
   card.className='stamp '+theme;
-  const label=p.won?'마무리 일격':p.frost?'빙결 감전':p.flare?'화염 폭풍':p.life?'회복 장벽':p.effects[0]||'명중';
-  const sub=p.won?'격파!':p.frost&&p.hit?'반격 차단':p.flare&&p.life?'회복 장벽':p.life?'방패 전개':'';
+  const label=p.won?'마무리 일격':p.vent?'과열 폭발':p.exposed?'노심 강타':p.fuel?'불꽃 흡수':p.frost?'빙결 감전':p.flare?'화염 폭풍':p.life?'회복 장벽':p.effects[0]||'명중';
+  const sub=p.vent?'다음 턴 피해 +60%':p.exposed?'약점 피해 +60%':p.fuel?'열 +'+p.fuel:p.won?'격파!':p.frost&&p.hit?'반격 차단':p.flare&&p.life?'회복 장벽':p.life?'방패 전개':'';
   placeStamp(card,geo);
   card.innerHTML='<b>'+label+'</b><strong>−'+p.dealt+'</strong>'+(sub?'<em>'+sub+'</em>':'');
   el('surge').replaceChildren(card);
  }
  async function play(p,reduced,cue){
   const actor=el('actor'),arena=el('arena'),stage=el('surge');
-  const skill=!!(p.frost||p.flare||p.life),special=skill||p.won||p.effects.length>0;
-  const respond=p.hit>0&&!p.frost&&!p.won;
+  const skill=!!(p.frost||p.flare||p.life),special=skill||p.vent||p.exposed||p.won||p.effects.length>0;
+  const respond=p.hit>0&&!p.frost&&!p.won&&!p.vent;
   const hit=p.frost?396:p.flare?338:p.life?267:special?203:149;
   const ice=p.frost?hit-184:0;
   const counter=hit+(special?453:278),flight=special?222:149;
@@ -231,7 +231,7 @@ window.Overdrive=(()=>{
   const runEvent=key=>{
    if(key==='ice')arena.dataset.cue='ice';
    if(key==='hit'){
-    arena.dataset.cue=p.won?'finish':p.frost?'frost':p.flare?'flare':p.life?'life':'normal';
+    arena.dataset.cue=p.vent?'vent':p.exposed?'core':p.won?'finish':p.frost?'frost':p.flare?'flare':p.life?'life':'normal';
     actor.classList.toggle('frozen',p.frost);
     stamp(p,g);
    }
@@ -265,7 +265,7 @@ window.Overdrive=(()=>{
    pose('fistR',9*cock-24*punch,-53*cock-11*punch+1.2*kick,-11*cock+10*punch,1+.13*punch);
    pose('fistL',-7*cock+13*punch,-17*cock+24*punch+1.7*kick,10*cock-6*kick,1+.19*punch);
    const L=[65-7*cock,250-17*cock],R=[370+9*cock,246-53*cock];
-   const B=p.frost?R:p.flare?[253,254]:[207,246];
+   const B=p.toad?[215,248]:p.frost?R:p.flare?[253,254]:[207,246];
    const barrier=[A[0]+26,A[1]-9],bounce=[barrier[0]+44,barrier[1]-35];
    const u=clamp((t-60)/((p.frost?ice:hit)-60)),life=clamp((t-68)/203);
    c.setTransform(D,0,0,D,0,0);c.clearRect(0,0,w,h);
@@ -286,7 +286,13 @@ window.Overdrive=(()=>{
    if(hot){
     const progress=clamp(dt/(p.won?678:p.flare?453:special?328:201));
     c.save();c.globalAlpha*=1-clamp((progress-.39)/.61);
-    if((p.won||p.flare)&&progress<1)explosion(...(p.won?[222,205]:B),progress,p.won,reduced);
+    if((p.vent||p.exposed)&&progress<1){
+     explosion(...B,progress,p.exposed,reduced);
+     if(p.vent&&!reduced){
+      for(let j=0;j<2;j++){const vx=j?304:133; glow(vx,35-progress*28,37+progress*34,'#ff8338',.72);sparkField(vx,47,116,progress,false,16);}
+     }
+    }
+    else if((p.won||p.flare)&&progress<1)explosion(...(p.won?[222,205]:B),progress,p.won,reduced);
     else if(!p.frost&&progress<1){
      const col=p.life?mint:gold;
      arc(...B,reduced?61:23+ease(progress)*(special?103:48),col,4);
@@ -299,7 +305,7 @@ window.Overdrive=(()=>{
     shield(...barrier,reduced?.69:.74*ease(life),clamp(after/291),!!p.taken);c.restore();
    }
    if(respond){
-    const guarded=p.block>0,source=[350,231];
+    const guarded=p.block>0,source=p.toad?[215,179]:[350,231];
     if(after< -flight&&after> -flight-119)flare(...source,55*ease(1+(after+flight)/119),'#ff5730');
     if(after>=-flight&&after<0)rocket(source,p.life?bounce:A,reduced?.56:clamp((after+flight)/flight),.87);
     if(after>=0){
