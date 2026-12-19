@@ -363,3 +363,40 @@ dialog :is(.primary,.aux){height:auto;min-height:44px;padding:10px;line-height:1
 #loadout b{display:inline-block;color:#ffdc82;background:#ffc76b20;padding:1px 5px;border-radius:4px;margin-left:.35em;font-weight:850}
 #tip:has(span){grid-template-columns:1fr .62fr 1.63fr}
 @container console (max-width:300px){#tip span:last-child{font-size:10px}}
+
+/* Read the loaded shot first, then the one-turn vulnerability. Dashed pips
+   are the selected shot's forecast; solid pips are already stored heat. */
+#furnaceHud{
+ display:grid;gap:4px;justify-content:stretch;margin-top:7px;padding:5px 8px 6px;
+ border:1px solid #d7986250;border-radius:8px;background:#200f21a8;
+ color:#ffd4a8;font-size:clamp(.72rem,3.26cqi,.91rem);line-height:1.24
+}
+#furnaceHud[hidden]{display:none}
+.heat-row{display:grid;grid-template-columns:max-content minmax(36px,1fr) max-content;align-items:center;gap:8px}
+#heatCells{width:100%;max-width:none}
+#heatCells i{height:8px}
+#heatCells i[data-next="true"]{
+ border:1px dashed #ffd67b;background:repeating-linear-gradient(123deg,#6d3f37 0 3px,#422630 3px 6px);
+}
+#heatFlag{color:#ffd5ae;text-align:right;font-size:1em}
+#heatHint{white-space:normal;letter-spacing:-.027em;font-weight:850;color:#e9c6ac}
+#furnaceHud[data-signal="ready"],#furnaceHud[data-signal="vented"]{
+ color:#fff0bc;border-color:#ffb45c;background:#4d2226;box-shadow:inset 0 0 12px #ffc26519
+}
+#furnaceHud[data-signal="ready"] #heatFlag,#furnaceHud[data-signal="vented"] #heatFlag{color:#ffe09a}
+#furnaceHud[data-signal="ready"] #heatHint,#furnaceHud[data-signal="vented"] #heatHint{color:#fff2cf}
+#furnaceHud[data-signal="open"]{color:#ccfff1;border-color:#93ffdb;background:#123431;box-shadow:inset 0 0 12px #a2ffdc1c}
+#furnaceHud[data-signal="open"] #heatFlag,#furnaceHud[data-signal="open"] #heatHint{color:#d1fff1}
+#coreTarget{display:none;position:absolute;z-index:2;left:50%;top:77%;width:31%;height:21%;transform:translate(-50%,-50%);pointer-events:none;
+ background:
+  linear-gradient(#ffe39a,#ffe39a) 0 0/21% 2px,linear-gradient(#ffe39a,#ffe39a) 0 0/2px 32%,
+  linear-gradient(#ffe39a,#ffe39a) 100% 0/21% 2px,linear-gradient(#ffe39a,#ffe39a) 100% 0/2px 32%,
+  linear-gradient(#ffe39a,#ffe39a) 0 100%/21% 2px,linear-gradient(#ffe39a,#ffe39a) 0 100%/2px 32%,
+  linear-gradient(#ffe39a,#ffe39a) 100% 100%/21% 2px,linear-gradient(#ffe39a,#ffe39a) 100% 100%/2px 32%;
+ background-repeat:no-repeat;filter:drop-shadow(0 1px 1px #281017) drop-shadow(0 0 3px #ff9648)
+}
+#game[data-boss="toad"][data-exposed="1"] #coreTarget{display:block}
+@media (max-width:759px),(max-aspect-ratio:11/10){
+ #game[data-boss="toad"] #beast{top:calc(var(--top) + 102px + env(safe-area-inset-top,0px))}
+}
+@media (max-width:355px){#furnaceHud{padding-inline:6px}.heat-row{gap:5px}}

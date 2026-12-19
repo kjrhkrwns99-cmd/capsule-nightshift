@@ -2,8 +2,8 @@
 <html lang="ko"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="only dark"><meta name="theme-color" content="#0d1426"><title>캡슐 공방: 야간조 · 오버드라이브</title>
-<link rel="icon" href="bunny.svg" type="image/svg+xml"><link rel="stylesheet" href="workshop.css?v=toad1218r1">
-<script defer src="engine.js?v=toad1218r1"></script><script defer src="overdrive.js?v=toad1218r1"></script><script defer src="workshop.js?v=toad1218r1"></script>
+<link rel="icon" href="bunny.svg" type="image/svg+xml"><link rel="stylesheet" href="workshop.css?v=heat1219r1">
+<script defer src="engine.js?v=toad1218r1"></script><script defer src="overdrive.js?v=toad1218r1"></script><script defer src="workshop.js?v=heat1219r1"></script>
 </head>
 <body>
 <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -29,7 +29,10 @@
     <div id="enemy">
       <div class="line"><span><b id="bossName">태엽 토끼</b> <small id="stage">1단계</small></span><output id="bh"></output></div>
       <div class="meter red"><i id="bbar"></i></div>
-      <div id="furnaceHud" hidden><span id="heatText">열 0 / 3</span><span id="heatCells" aria-hidden="true"><i></i><i></i><i></i></span><strong id="heatHint">불꽃을 먹여 과열</strong></div>
+      <div id="furnaceHud" data-signal="closed" hidden>
+        <div class="heat-row"><span id="heatText">열 0 / 3</span><span id="heatCells" aria-hidden="true"><i></i><i></i><i></i></span><strong id="heatFlag">노심 닫힘</strong></div>
+        <div id="heatHint" role="status">불꽃으로 열 올리기</div>
+      </div>
     </div>
     <div id="stageFloor"><i></i></div><div id="motes"></div>
     <div id="beast"><div id="actor"><svg id="bunny" role="img" aria-label="두 주먹을 든 태엽 토끼" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 430 322">
@@ -153,7 +156,7 @@
  <g id="fistL"><use xlink:href="#arm" transform="rotate(-5 75 255)"/></g>
  <g id="fistR"><use xlink:href="#arm" transform="translate(430 0) scale(-1 1) rotate(-15 85 243) translate(0 -10)"/></g>
 </g></svg>
-<div id="toadArt" role="img" aria-label="용광로 두꺼비" style="display:none"><img class="furnace-closed" src="toad-closed.png" alt="" width="860" height="644" draggable="false"><img class="furnace-open" src="toad-open.png" alt="" width="860" height="644" draggable="false"></div><div id="coreLight" aria-hidden="true"></div>
+<div id="toadArt" role="img" aria-label="용광로 두꺼비" style="display:none"><img class="furnace-closed" src="toad-closed.png" alt="" width="860" height="644" draggable="false"><img class="furnace-open" src="toad-open.png" alt="" width="860" height="644" draggable="false"></div><div id="coreLight" aria-hidden="true"></div><div id="coreTarget" aria-hidden="true"></div>
 <i></i></div></div>
     <div id="gun" aria-hidden="true"><em><i id="muzzle"></i></em></div>
     <div id="foe"><svg><use href="#clash"/></svg><span id="move"></span></div>

@@ -128,10 +128,20 @@ function heatHud(s,seeded=false){
  $('bunny').style.display=toad?'none':'';
  $('toadArt').style.display=toad?'':'none';
  $('bossName').textContent=toad?'용광로 두꺼비':'태엽 토끼';
- $('heatText').textContent=s.exposed?'과열!':'열 '+s.heat+' / 3';
- $('heatHint').textContent=s.exposed?(seeded?'다음 턴: 피해 +60%':'이번 턴: 피해 +60%'):'불꽃을 먹여 과열';
- $('heatCells').dataset.heat=s.heat;
  $('game').dataset.exposed=+s.exposed;
+ if(toad)heatSignal(s,null,seeded);
+}
+function heatSignal(s,p=null,seeded=false){
+ const vent=!!p?.vent, opened=s.exposed, maxed=opened||vent;
+ const hud=$('furnaceHud'), cells=$('heatCells');
+ hud.dataset.signal=opened?(seeded?'vented':'open'):vent?'ready':'closed';
+ $('heatText').textContent='열 '+s.heat+' / 3';
+ $('heatFlag').textContent=opened?(seeded?'과열 완료':'노심 열림'):vent?'과열 예고':'노심 닫힘';
+ $('heatHint').textContent=opened?(seeded?'반격 취소 · 다음 턴 피해 +60%':'이번 턴만 피해 +60% · 반격 없음')
+  :maxed?'이 발사로 반격 취소 · 다음 턴 피해 +60%'
+  :p?.fuel?'발사하면 열 '+p.heat+' / 3':s.heat===2?'불꽃 1개로 과열':'불꽃으로 열 올리기';
+ cells.dataset.heat=s.heat;
+ [...cells.children].forEach((cell,i)=>cell.dataset.next=String(i>=s.heat&&i<(p?.heat??s.heat)));
 }
 function numbers(s){
  heatHud(s);
@@ -179,6 +189,7 @@ function updateSlot(n,i){
 }
 function summary(){
  const p=predict(state),mult=state.items.includes('focus')?3:2;
+ if(p.toad)heatSignal(state,p);
  const active=p.shots.map(o=>o.type);
  const loaded=p.shots.filter(o=>o.from!==3).map(o=>caps[o.type].name).join(' · ');
  const reserve=p.shots.find(o=>o.from===3);
