@@ -193,6 +193,22 @@ window.Overdrive=(()=>{
   A[1]=(base.top-base.width*.57-r.top-oy)/scale;
   return {w,h,top,D,scale,ox,oy,A};
  }
+ function toadFrost(charge,dt,reduced){
+  const core=[215,248],parts=[[125,151],[305,151],[215,248]];
+  shards(...core,.48*ease(charge),13);
+  if(dt<0||dt>=365)return;
+  const t=clamp(dt/365),step=reduced?0:Math.floor(dt/65);
+  c.save();c.globalAlpha*=1-t;
+  const count=reduced?1:Math.min(3,1+Math.floor(dt/45));
+  for(let i=0;i<count;i++){
+   const target=parts[i];
+   if(i<2)bolt(...core,...target,step*13+i,1.65,i===1?'#ffe86b':cyan);
+   arc(...target,reduced?22:13+ease(t)*27,i===1?gold:cyan,2.2);
+   star(...target,7,white);
+  }
+  if(!reduced)sparkField(...core,91,t,true,12);
+  c.restore();
+ }
  function placeStamp(card,{top,h,w}){
   const available=h-top;
   const font=Math.min(w*.113,available*.184,82);
@@ -281,7 +297,9 @@ window.Overdrive=(()=>{
    if(u>0&&u<1)jet(A,B,reduced?.75:u,p.flare,p.frost,p.life,reduced);
    if(icy){
     c.save();c.globalAlpha*=recover;
-    icestorm(L,R,clamp((t-ice)/104),dt,reduced);c.restore();
+    if(p.toad)toadFrost(clamp((t-ice)/104),dt,reduced);
+     else icestorm(L,R,clamp((t-ice)/104),dt,reduced);
+     c.restore();
    }
    if(hot){
     const progress=clamp(dt/(p.won?678:p.flare?453:special?328:201));
