@@ -159,6 +159,11 @@ function numbers(s){
  $('bank').classList.remove('paired');$('bank').classList.toggle('full',s.reserve!==null);
 }
 function lock(m){
+ if(m!=='select'){
+  $('lifeRead').hidden=$('lifeSlice').hidden=$('riskAdvice').hidden=true;
+  for(const id of ['game','go','arena','foe']) delete $(id).dataset.plan;
+  if(m==='fire')previewIntent(false);
+ }
  mode=m; $('game').dataset.mode=m; $('loadout').hidden=m!=='select';
  if(m!=='select')$('go').classList.remove('loaded');
  $('go').disabled=!['idle','select'].includes(m);
@@ -187,8 +192,39 @@ function updateSlot(n,i){
  const stat=hold?'다음 턴 ×'+(state.items.includes('focus')?'3':'2'):capDetails(c);
  n.innerHTML=useOrb(state.hand[i])+'<strong>'+c.name+'</strong><small'+(hold?' class="mark"':'')+'>'+stat+'</small>';
 }
+
+function showSurvival(hp,p){
+ const bar=$('lifeSlice'),note=$('lifeRead'),target=p.next.hp;
+ const change=target-hp;
+ bar.hidden=change===0;
+ bar.dataset.gain=String(change>0);
+ bar.style.left=(100*Math.min(hp,target)/MAX)+'%';
+ bar.style.width=(100*Math.abs(change)/MAX)+'%';
+ note.hidden=false;
+ note.dataset.tone=p.lost?'alert':change<0?'cost':'safe';
+ note.textContent=p.lost?'발사 후 쓰러짐':'발사 후 '+target;
+ note.setAttribute('aria-label','발사 후 내 체력 '+target+' / '+MAX+(p.lost?' · 패배':''));
+}
+// Only evaluate the exact same current-turn rules; no RNG and no mutation.
+function showOptions(s,p){
+ const risk=p.lost?'lethal':p.taken&&(p.next.hp<=18||p.taken>=16)?'caution':p.hit&&!p.taken?'blocked':null;
+ if(risk){for(const id of ['game','go','arena','foe'])$(id).dataset.plan=risk;}
+ else{for(const id of ['game','go','arena','foe'])delete $(id).dataset.plan;}
+ const a=intent(s);
+ $('foe').firstElementChild.innerHTML='<use href="#'+(risk==='blocked'?'guard':'clash')+'"/>';
+ const stopped=p.won?'격파로 반격 없음':p.frost?'빙결로 반격 차단':p.vent?'과열로 반격 취소':'완전 방어';
+ $('move').textContent=a.amount?a.name+' '+a.amount+' · '+(risk==='blocked'?stopped:'실제 피격 '+p.taken):a.name;
+ const choices=[-1,0,1,2].filter(i=>i!==s.hold).map(i=>({i,p:predict({...s,hold:i})})).filter(x=>!x.p.lost&&x.p.next.hp>p.next.hp);
+ choices.sort((a,b)=>b.p.next.hp-a.p.next.hp||b.p.dealt-a.p.dealt);
+ const best=choices[0], note=$('riskAdvice');
+ note.hidden=!risk;
+ const label=i=>i<0?'보관 취소':caps[s.hand[i]].name+' 보관';
+ note.textContent=risk==='blocked'?stopped:risk&&(best?label(best.i)+' → 발사 후 체력 '+best.p.next.hp:p.lost?'현재 조합으로는 버틸 수 없어요.':'반격 후 체력이 낮아져요.');
+}
 function summary(){
  const p=predict(state),mult=state.items.includes('focus')?3:2;
+ showSurvival(state.hp,p);
+ showOptions(state,p);
  if(p.toad)heatSignal(state,p);
  const active=p.shots.map(o=>o.type);
  const loaded=p.shots.filter(o=>o.from!==3).map(o=>caps[o.type].name).join(' · ');
@@ -218,7 +254,7 @@ function summary(){
  if(warn)$('combo').insertAdjacentHTML('beforeend','<em>'+warn+'</em>');
  $('tip').innerHTML='<span>예상 피해 <b>'+p.dealt+'</b></span><span>피격 <b>'+p.taken+'</b></span><span>다음 턴 보관 <b>'+next+'</b></span>';
  $('hint').textContent=p.toad?(p.exposed?'지금이 약점!':p.vent?'발사하면 과열':state.turn===1?'불꽃 발사 = 열 +1':''):state.turn!==1?'':state.hold===-1?'불꽃 탭 → 다음 턴 ×2':state.hold===2?'다음 턴 바람과 조합':'다시 탭해 취소';
- $('go').innerHTML=sprite('clash')+'발사 <small>피해 '+p.dealt+(p.actualHeal?' · 회복 +'+p.actualHeal:'')+'</small>';
+ $('go').innerHTML=sprite('clash')+(p.lost?'위험한 발사':'발사')+' <small>피해 '+p.dealt+(p.actualHeal?' · 회복 +'+p.actualHeal:'')+'</small>';
 }
 slots.forEach((n,i)=>n.onclick=()=>{if(mode!=='select')return;unlock();state.hold=state.hold===i?-1:i;
  slots.forEach(updateSlot);summary();tone(350,560,.12,'triangle',.07);animate(n,[{transform:'scale(.95)'},{transform:'scale(1.04)'},{transform:'none'}],180);});

@@ -237,6 +237,7 @@ window.Overdrive=(()=>{
   if(p.frost)events.push([ice,'ice']);
   events.push([hit,'hit']);
   if(respond){
+   events.push([counter-flight-105,'warn']);
    if(p.block)events.push([counter,'guard']);
    if(p.taken)events.push([counter+(p.life?64:0),'hurt']);
    events.push([counter+(p.life&&p.taken?64:0),'counter']);
@@ -256,6 +257,7 @@ window.Overdrive=(()=>{
     el('foe').dataset.blocked='1';
     el('foe').firstElementChild.innerHTML='<use href="#guard"/>';
    }
+   if(key==='warn')arena.dataset.cue='warn';
    if(key==='counter'){
     arena.dataset.cue='counter';
     const note=document.createElement('b');note.className='returnHit'+(p.taken?' hurt':'');
@@ -315,6 +317,27 @@ window.Overdrive=(()=>{
      const col=p.life?mint:gold;
      arc(...B,reduced?61:23+ease(progress)*(special?103:48),col,4);
      flare(...B,special?98:62,col);sparkField(...B,special?149:97,progress,p.life,special?37:16);
+    }
+    c.restore();
+   }
+   // Distinct silhouettes at contact; no timers, allocations of DOM nodes, or gameplay effects.
+   if(!reduced&&dt>=0&&dt<370){
+    const k=dt/370;
+    c.save();c.globalAlpha*=1-k;
+    if(p.frost){
+     const from=[B[0],B[1]-7],target=[B[0]+72,B[1]-49];
+     bolt(...from,...target,Math.floor(dt/55),2,cyan);
+     bolt(...from,B[0]-64,B[1]-32,Math.floor(dt/60)+2,1.5,gold);
+     shards(...target,.55,19);
+    }
+    if(p.flare&&!p.toad||p.flare&&p.exposed){
+     for(let i=0;i<3;i++)arc(B[0],B[1]-10,29+k*(60+i*22),i%2===0?'#ff933f':'#fff5a3',5-i,dt*.014+i*2,dt*.014+i*2+2.2,.5);
+    }
+    if(p.life){
+     for(let i=0;i<4;i++){
+      const x=barrier[0]+Math.cos(i*1.57)*29,y=barrier[1]-k*79+Math.sin(i*1.57)*17;
+      path([[x-5,y],[x+5,y]],mint,3);path([[x,y-5],[x,y+5]],mint,3);
+     }
     }
     c.restore();
    }

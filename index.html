@@ -3,7 +3,30 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="only dark"><meta name="theme-color" content="#0d1426"><title>캡슐 공방: 야간조 · 오버드라이브</title>
 <link rel="icon" href="bunny.svg" type="image/svg+xml"><link rel="stylesheet" href="workshop.css?v=heat1219r1">
-<script defer src="engine.js?v=toad1218r1"></script><script defer src="overdrive.js?v=toad-frost1220"></script><script defer src="workshop.js?v=heat1219r1"></script>
+<script defer src="engine.js?v=toad1218r1"></script><script defer src="overdrive.js?v=combos1221"></script><script defer src="workshop.js?v=risk1221"></script>
+<style>
+
+#lifeRead{display:flex;align-items:center;gap:4px;color:#212138;background:#ffdf93;padding:4px 7px;border-radius:7px;font-size:13px;line-height:1.22;font-variant-numeric:tabular-nums}
+#lifeRead[data-tone=safe]{background:#86f4d7}#lifeRead[data-tone=alert]{background:#b52847;color:white}
+#lifeRead[hidden]{display:none}#game[data-mode=select] #instrument{gap:6px}
+#game[data-mode=select] .hp-label{flex-basis:auto}
+#lifeSlice{position:absolute;inset-block:0;z-index:1;background:repeating-linear-gradient(120deg,#ffcb6e 0 4px,#c35036 4px 7px);border-inline:1px solid white}
+#lifeSlice[data-gain=true]{background:#c4ff96}#lifeSlice[hidden]{display:none}
+@media(max-width:349px){#lifeRead{font-size:12px;padding:4px}#game[data-mode=select] #instrument{gap:4px}}
+
+
+#riskAdvice{font-size:clamp(11px,3.4cqi,14px);font-weight:800;line-height:1.25;max-width:100%;text-align:center;color:#ffe3ad;white-space:normal}
+#riskAdvice[hidden]{display:none}
+#game[data-plan] #forecast{height:calc(var(--msg) + 42px)}
+#foe{max-width:96%}
+#foe[data-plan="lethal"]{background:#771e3c;border-color:#ff91a5;color:#fff2f6;box-shadow:0 0 15px #fa456877}
+#foe[data-plan="caution"]{background:#443012;border-color:#f8c568;color:#fff1ca}
+#foe[data-plan="blocked"]{background:#123c43;border-color:#85ead9;color:#cefff6}
+#go[data-plan="lethal"]{background:linear-gradient(#ffc8d3,#f77b8e 62%,#e15672);box-shadow:inset 0 2px #ffeaef,0 4px #98334b,0 7px #08091e;color:#460e25}
+#arena[data-plan="lethal"] #rail{box-shadow:0 0 18px #ff597aa8}
+#arena[data-cue="warn"] #actor{filter:drop-shadow(0 0 12px #ffb05c9c)}
+@media(max-height:545px) and (max-width:539px){#game[data-plan] #forecast{height:calc(var(--msg) + 38px)}}
+</style>
 </head>
 <body>
 <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -165,7 +188,7 @@
   <section id="cabinet" aria-label="캡슐 기계">
     <div id="instrument">
       <div class="hp-label"><span id="healthNote" role="status"></span><span class="heartIcon"><svg><use href="#heart"/></svg> 내 체력</span></div>
-      <div class="meter blue"><i id="pbar"></i></div><output id="ph"></output><b id="clock"></b>
+      <div class="meter blue"><i id="pbar"></i><span id="lifeSlice" aria-hidden="true" hidden></span></div><output id="ph"></output><strong id="lifeRead" hidden></strong><b id="clock"></b>
     </div>
     <div id="machine">
        <div id="bank" aria-label="보관함"><span>보관 ×2</span><div id="stored"></div><small id="bankStatus"></small></div>
@@ -176,7 +199,7 @@
     <div id="slots" aria-label="캡슐을 눌러 하나 보관하기">
        <button class="slot" aria-label="첫 번째 캡슐"></button><button class="slot" aria-label="두 번째 캡슐"></button><button class="slot" aria-label="세 번째 캡슐"></button>
     </div>
-    <div id="forecast" role="status" aria-live="polite"><strong id="combo"></strong><div id="loadout" hidden></div><span id="tip"></span></div>
+    <div id="forecast" role="status" aria-live="polite"><strong id="combo"></strong><div id="loadout" hidden></div><span id="tip"></span><span id="riskAdvice" hidden></span></div>
     <button id="go"></button>
   </section>
 </main>
