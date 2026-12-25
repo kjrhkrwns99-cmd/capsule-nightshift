@@ -222,11 +222,12 @@ window.Overdrive=(()=>{
   const label=p.won?'마무리 일격':p.vent?'과열 폭발':p.exposed?'노심 강타':p.fuel?'불꽃 흡수':p.frost?'빙결 감전':p.flare?'화염 폭풍':p.life?'회복 장벽':p.effects[0]||'명중';
   const sub=p.vent?'다음 턴 피해 +60%':p.exposed?'약점 피해 +60%':p.fuel?'열 +'+p.fuel:p.won?'격파!':p.frost&&p.hit?'반격 차단':p.flare&&p.life?'회복 장벽':p.life?'방패 전개':'';
   placeStamp(card,geo);
-  card.innerHTML='<b>'+label+'</b><strong>−'+p.dealt+'</strong>'+(sub?'<em>'+sub+'</em>':'');
+  card.innerHTML='<b>'+label+'</b><strong>−'+p.dealt+'</strong>'+(sub||p.effects.length>1?'<em>'+[sub,p.effects.length>1?'조합 ×'+p.effects.length:''].filter(Boolean).join(' · ')+'</em>':'');
   el('surge').replaceChildren(card);
  }
  async function play(p,reduced,cue){
   const actor=el('actor'),arena=el('arena'),stage=el('surge');
+  const chain=p.effects.length;
   const skill=!!(p.frost||p.flare||p.life),special=skill||p.vent||p.exposed||p.won||p.effects.length>0;
   const respond=p.hit>0&&!p.frost&&!p.won&&!p.vent;
   const hit=p.frost?396:p.flare?338:p.life?267:special?203:149;
@@ -303,6 +304,16 @@ window.Overdrive=(()=>{
      else icestorm(L,R,clamp((t-ice)/104),dt,reduced);
      c.restore();
    }
+   if(hot&&chain>1&&dt<330){
+    const t=clamp(dt/330);
+    c.save();c.globalAlpha*=1-t;
+    const col=p.frost?cyan:p.flare?gold:mint;
+    for(let i=0;i<Math.min(chain,4);i++){
+      const r=18+i*13+ease(t)*78;
+      arc(...B,r,i%2?white:col,Math.max(1.4,4-i*.6),0,tau,.82);
+    }
+    c.restore();
+   }
    if(!reduced&&hot&&dt<300){
     const kind=p.frost?'#98edff':p.flare?'#ff9149':p.life?'#92ffca':'#f8d392';
     const n=p.frost?3:(p.flare||p.life?2:1);
@@ -333,6 +344,12 @@ window.Overdrive=(()=>{
      flare(...B,special?98:62,col);sparkField(...B,special?149:97,progress,p.life,special?37:16);
     }
     c.restore();
+   }
+   // Imported MIT pixel effects are blended only after the actual contact, never during flight.
+   if(!reduced&&hot&&window.GamePixelFX1225){
+    if(p.frost)GamePixelFX1225.paint(c,'volt',dt/420,B[0],B[1]-15,175,.90);
+    if(p.flare&&!p.fuel)GamePixelFX1225.paint(c,'flarestorm',dt/510,B[0],B[1]-16,205,.82);
+    if(p.life)GamePixelFX1225.paint(c,'mend',dt/560,barrier[0]+14,barrier[1]-13,143,.85);
    }
    // Distinct silhouettes at contact; no timers, allocations of DOM nodes, or gameplay effects.
    if(!reduced&&dt>=0&&dt<370){
